@@ -67,7 +67,7 @@ export const createECSWorld = (rapier) => (dispatch: Dispatch) => {
         scene: createScene(),
         camera: ortho
           ? new OrthographicCamera(-ortho.width / 2, ortho.width / 2, ortho.height / 2, -ortho.height / 2, 0.1, 200)
-          : new PerspectiveCamera(35, 1, 0.1, 200),
+          : new PerspectiveCamera(58, 1, 0.1, 300),
       }),
       PhysicsPlugin({
         // Pass the physics engine in to the plugin
