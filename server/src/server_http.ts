@@ -1,4 +1,6 @@
 import express from "express"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
 import session from "express-session"
 import MemoryStoreConstructor from "memorystore"
 import cors from "cors"
@@ -40,10 +42,11 @@ app.options("*", cors())
 
 app.use(passportMiddleware)
 
-// Courtesy page just to say we're a Relm web server
-app.get("/", (_req, res) => {
-  res.send("Relm Server is OK")
-})
+// Serve the built Relm client from the same origin (KOLA deployment)
+const clientDist = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist")
+const clientPublic = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../client/public")
+app.use(express.static(clientDist))
+app.use(express.static(clientPublic))
 
 app.use("/admin", routes.admin)
 app.use("/asset", routes.asset)
@@ -51,6 +54,12 @@ app.use("/auth", routes.auth)
 app.use("/invite", middleware.relmName(), routes.invite)
 app.use("/relm", middleware.relmName(), routes.relm)
 app.use("/relms", routes.relms)
+
+// SPA fallback for client routes
+app.get("*", (req, res, next) => {
+  if (/^\/(admin|asset|auth|invite|relm|relms)(\/|$)/.test(req.path)) return next()
+  res.sendFile(path.join(clientDist, "index.html"), (err) => { if (err) next() })
+})
 
 // Error handling: catch-all for 404s
 app.use((req, res) => {
