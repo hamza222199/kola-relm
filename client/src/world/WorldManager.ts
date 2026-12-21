@@ -658,8 +658,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       0: [20, 0.25, false],
       1: [30, 0.5, false],
       2: [30, 1, false],
-      3: [60, dpr, false],
-      4: [60, dpr, true],
+      3: [60, Math.min(dpr, 1.25), false],
+      4: [60, Math.min(dpr, 1.5), true],
     }
 
     if (!(quality in table)) {
