@@ -163,6 +163,7 @@ export class CameraManager {
 
     v1.copy(avatar.position).add(this.pan)
     easeTowards(camera.center, v1, this.dampening)
+    v1.y += 0.9
     easeTowards(camera.lookAt, v1, this.dampening)
     camera.sphere.radius = this.zoomDistance
     camera.sphere.phi = this.direction.x
