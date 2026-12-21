@@ -475,7 +475,7 @@ export function makeProgram(): Program {
               // This was initially 1.5 sec, but low bandwidth connections
               // require more time for the entryway data in YJS to arrive.
               // This longer timeout directly affects the loading time of new worlds.
-              const WAIT_FOR_YJS_DEFAULT_ENTRYWAY = 30_000
+              const WAIT_FOR_YJS_DEFAULT_ENTRYWAY = 10_000
               setTimeout(() => {
                 dispatch({ id: "assumeOriginAsEntryway" })
               }, WAIT_FOR_YJS_DEFAULT_ENTRYWAY)
@@ -512,8 +512,8 @@ export function makeProgram(): Program {
 
       case "assumeOriginAsEntryway": {
         if (!state.entrywayPosition) {
-          alert("This relm's default entryway is not yet set.")
-          return [{ ...state, entrywayPosition: new Vector3(0, 0, 0) }, send({ id: "gotEntrywayPosition" })]
+          // KOLA world spawn: above the plaza, never the void at origin
+          return [{ ...state, entrywayPosition: new Vector3(0, 1, 10) }, send({ id: "gotEntrywayPosition" })]
         }
 
         return [state]
