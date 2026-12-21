@@ -1,5 +1,5 @@
 // Point the client to the server; default is for development mode
-const API_BASE = "http://localhost:3000";
+const API_BASE = window.location.origin;
 
 window.config = {
 	assetsUrl: `${API_BASE}/asset`,
