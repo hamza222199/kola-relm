@@ -1,4 +1,4 @@
-import { type Material, Mesh, MeshStandardMaterial, RepeatWrapping, type Texture } from "three"
+import { CanvasTexture, type Material, Mesh, MeshStandardMaterial, RepeatWrapping, sRGBEncoding, type Texture } from "three"
 
 import { isBrowser } from "~/utils/isBrowser"
 
@@ -50,15 +50,21 @@ export class ShapeSystem extends System {
   build(entity: Entity) {
     const shape: Shape3 = entity.get(Shape3)
 
-    const mesh = this.makeMesh(
-      shape,
-      new MeshStandardMaterial({
-        color: shape.color,
-        roughness: shape.roughness,
-        metalness: shape.metalness,
-        emissive: shape.emissive,
-      }),
-    )
+    const material = new MeshStandardMaterial({
+      color: shape.color,
+      roughness: shape.roughness,
+      metalness: shape.metalness,
+      emissive: shape.emissive,
+    })
+    // KOLA: procedural detailed grass / stone so the world reads rich
+    // without downloading heavy textures (fast full-map load on phones).
+    const procedural = proceduralTexture(entity.name)
+    if (procedural) {
+      material.map = procedural
+      material.color.set("#ffffff")
+      material.roughness = 1
+    }
+    const mesh = this.makeMesh(shape, material)
     entity.add(ShapeMesh, { value: mesh })
 
     // Final step, attach the mesh to the entity's object3d container
@@ -157,4 +163,47 @@ export class ShapeSystem extends System {
 
     return mesh
   }
+}
+
+
+const proceduralCache = new Map<string, Texture>()
+function proceduralTexture(name: string): Texture | null {
+  if (name !== "Ground" && name !== "Plaza") return null
+  if (proceduralCache.has(name)) return proceduralCache.get(name)
+  const size = 256
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext("2d")
+  if (name === "Ground") {
+    ctx.fillStyle = "#4c8a3f"; ctx.fillRect(0, 0, size, size)
+    const greens = ["#57a047", "#3f7d34", "#6cb354", "#478c3c", "#7cc465", "#356e2c"]
+    for (let i = 0; i < 9000; i++) {
+      ctx.strokeStyle = greens[(Math.random() * greens.length) | 0]
+      ctx.lineWidth = 1.4
+      const x = Math.random() * size, y = Math.random() * size, h = 4 + Math.random() * 7
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() * 3 - 1.5), y - h); ctx.stroke()
+    }
+    for (let i = 0; i < 260; i++) {
+      ctx.fillStyle = Math.random() < 0.5 ? "#8fd07a" : "#2f6428"
+      ctx.fillRect(Math.random() * size, Math.random() * size, 2, 2)
+    }
+  } else {
+    ctx.fillStyle = "#c9b489"; ctx.fillRect(0, 0, size, size)
+    const tile = 64
+    for (let y = 0; y < size / tile; y++) for (let x = 0; x < size / tile; x++) {
+      ctx.fillStyle = ["#d3bf96", "#c2ab7d", "#cdb488"][(x + y) % 3]
+      ctx.fillRect(x * tile + 2, y * tile + 2, tile - 4, tile - 4)
+      for (let i = 0; i < 140; i++) {
+        ctx.fillStyle = Math.random() < 0.5 ? "#b89f72" : "#e2d0a6"
+        ctx.fillRect(x * tile + Math.random() * tile, y * tile + Math.random() * tile, 2, 2)
+      }
+    }
+  }
+  const texture = new CanvasTexture(canvas)
+  texture.wrapS = texture.wrapT = RepeatWrapping
+  texture.repeat.set(name === "Ground" ? 60 : 10, name === "Ground" ? 60 : 10)
+  texture.anisotropy = 4
+  texture.encoding = sRGBEncoding
+  proceduralCache.set(name, texture)
+  return texture
 }
