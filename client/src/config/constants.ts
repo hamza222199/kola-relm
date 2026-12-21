@@ -1,9 +1,9 @@
 export type ShadowMapType = "BASIC" | "PCF" | "VSM"
-export const SHADOW_MAP_TYPE: ShadowMapType = "VSM"
+export const SHADOW_MAP_TYPE: ShadowMapType = "PCF"
 
 export const DEFAULT_RELM_NAME = "kola"
 export const DEFAULT_ENTRYWAY = "default"
-export const DEFAULT_DIRECTIONAL_LIGHT_POSITION = [-5, 5, 2.5]
+export const DEFAULT_DIRECTIONAL_LIGHT_POSITION = [-35, 55, 25]
 export const DRAG_DISTANCE_THRESHOLD = 4
 
 export const OCULUS_HEIGHT_STAND = 2.4
@@ -56,17 +56,17 @@ export const CAMERA_BUILD_DAMPENING = 0.15
 // How quickly to rotate the camera in build mode (higher is slower / more accurate)
 export const CAMERA_ROTATE_RATE = 100
 
-export const CAMERA_PLAY_ZOOM_MIN = 5
-export const CAMERA_PLAY_ZOOM_MAX = 25
+export const CAMERA_PLAY_ZOOM_MIN = 4
+export const CAMERA_PLAY_ZOOM_MAX = 18
 export const CAMERA_BUILD_ZOOM_MIN = 5
 export const CAMERA_BUILD_ZOOM_MAX = 50
-export const CAMERA_FRUSTUM_FAR_PLANE = 100
+export const CAMERA_FRUSTUM_FAR_PLANE = 220
 
 // Angle (in radians) from which the camera looks down
-export const DEFAULT_CAMERA_ANGLE = (52.5 / 180) * Math.PI
+export const DEFAULT_CAMERA_ANGLE = (72 / 180) * Math.PI
 
 // 0 to 1.0, where 1 is completely zoomed out
-export const DEFAULT_VIEWPORT_ZOOM = 0.35
+export const DEFAULT_VIEWPORT_ZOOM = 0.14
 
 // Milliseconds for UI cross-fade transitions
 export const CROSS_FADE_DURATION = 200
