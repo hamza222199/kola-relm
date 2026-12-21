@@ -22,7 +22,7 @@ export function makeLight(world, avatar, color = 0xffffff) {
     .add(DirectionalLight, {
       target: avatar.id,
       color,
-      intensity: 2.5,
+      intensity: 1.6,
       shadow: true, // TODO: make this turn on/off based on FPS
 
       shadowLeft: -shadowSize,
