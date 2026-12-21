@@ -1026,6 +1026,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     this.participants.maybeSaveLastLocation(this.relmName, this.entryway)
 
+    // KOLA anti-fall: never leave the player falling into the void or
+    // wandering off the world disc; return them to the plaza spawn.
+    const avatarPos = this.participants.local?.avatar?.position
+    if (avatarPos && (avatarPos.y < -5 || Math.hypot(avatarPos.x, avatarPos.z) > 58)) {
+      this.moveTo(new Vector3(0, 1, 10), true)
+    }
+
     this.camera.update(delta)
   }
 
@@ -1090,7 +1097,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
 
   maybeRestoreLastLocation() {
-    if (this.participants.isLastLocationRecent(this.relmName, this.entryway)) {
+    const last = this.participants.lastLocation?.position
+    const lastValid = Array.isArray(last) && last[1] > -2 && last[1] < 50 && Math.hypot(last[0], last[2]) < 55
+    if (lastValid && this.participants.isLastLocationRecent(this.relmName, this.entryway)) {
       if (window.confirm(get(_)("WorldManager.restore_location"))) {
         this.moveTo(this.participants.getLastLocation())
         return true
