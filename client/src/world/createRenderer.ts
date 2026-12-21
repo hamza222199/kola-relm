@@ -21,7 +21,7 @@ export function createRenderer(
 
   renderer.setClearColor(0x000000, 0.0)
   renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.35
+  renderer.toneMappingExposure = 1.0
   renderer.physicallyCorrectLights = true
   renderer.shadowMap.enabled = true
   renderer.outputEncoding = sRGBEncoding
