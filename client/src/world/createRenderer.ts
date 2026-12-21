@@ -1,4 +1,4 @@
-import { WebGLRenderer, VSMShadowMap, PCFShadowMap, BasicShadowMap, LinearToneMapping, LinearEncoding } from "three"
+import { WebGLRenderer, VSMShadowMap, PCFShadowMap, BasicShadowMap, ACESFilmicToneMapping, sRGBEncoding } from "three"
 
 import { SHADOW_MAP_TYPE } from "~/config/constants"
 
@@ -20,11 +20,11 @@ export function createRenderer(
   renderer.info.autoReset = false
 
   renderer.setClearColor(0x000000, 0.0)
-  renderer.toneMapping = LinearToneMapping
-  renderer.toneMappingExposure = 1.1
+  renderer.toneMapping = ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.35
   renderer.physicallyCorrectLights = true
   renderer.shadowMap.enabled = true
-  renderer.outputEncoding = LinearEncoding
+  renderer.outputEncoding = sRGBEncoding
   switch (SHADOW_MAP_TYPE) {
     case "BASIC":
       renderer.shadowMap.type = BasicShadowMap
