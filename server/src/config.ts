@@ -59,61 +59,39 @@ const JWTSECRET = process.env.JWTSECRET
 
 const UNSAFE_AUTOINIT = process.env.RELM_UNSAFE_AUTOINIT === "true"
 
-const DEFAULT_RELM_CONTENT = {
-  entities: [
-    {
-      id: "kXVJ1et70sE_5t6gy7JZh",
-      name: "Ground",
-      parent: null,
-      children: [],
-      meta: {},
-      Transform: {
-        position: [0, -0.7, 0],
-        rotation: [0, 0, 0, 1],
-        scale: [1, 1, 1],
-      },
-      Shape3: {
-        kind: "CYLINDER",
-        size: [15, 1, 1],
-        detail: 0.75,
-        color: "#55814e",
-        emissive: "#000000",
-        roughness: 0.8,
-        metalness: 0.2,
-        textureScale: 1,
-        textureRotate: 0,
-      },
-      Collider3: {
-        kind: "GROUND",
-        shape: "CYLINDER",
-        size: [15, 1, 1],
-        offset: [0, 0, 0],
-        density: 1,
-        friction: 0.01,
-      },
-      Collider3Active: {},
-    },
-    {
-      id: "P0QenCqE9wqjhhKEhKi-E",
-      name: "Skybox",
-      parent: null,
-      children: [],
-      meta: {},
-      Skybox: {
-        image: {
-          name: "",
-          filename: "",
-          url: "https://assets.ourrelm.com/edc3d0040ef1e1feece33adef09b32c4-7496.webp",
-        },
-      },
-    },
-  ],
-  entryways: {
-    default: [0, 0, 0],
-  },
-  settings: {},
-  documents: {},
+function kolaEntity(id: string, name: string, pos: number[], kind: string, size: number[], color: string, collider?: string) {
+  const e: any = { id, name, parent: null, children: [], meta: {},
+    Transform: { position: pos, rotation: [0, 0, 0, 1], scale: [1, 1, 1] },
+    Shape3: { kind, size, detail: 0.9, color, emissive: "#000000", roughness: 0.75, metalness: 0.05, textureScale: 1, textureRotate: 0 } }
+  if (collider) { e.Collider3 = { kind: collider, shape: kind, size, offset: [0, 0, 0], density: 1, friction: 0.5 }; e.Collider3Active = {} }
+  return e
 }
+const kolaEntities: any[] = [
+  kolaEntity("kola-ground", "Ground", [0, -0.7, 0], "CYLINDER", [120, 1, 1], "#4e8a45", "GROUND"),
+  { id: "kola-sky", name: "Skybox", parent: null, children: [], meta: {}, Skybox: { image: { name: "", filename: "", url: "https://assets.ourrelm.com/edc3d0040ef1e1feece33adef09b32c4-7496.webp" } } },
+  kolaEntity("kola-plaza", "Plaza", [0, -0.15, 0], "CYLINDER", [16, 0.3, 1], "#cbb98a", "GROUND"),
+  kolaEntity("kola-fountain", "Fountain", [0, 0.6, 0], "CYLINDER", [4, 1.2, 1], "#7fb3d5", "BARRIER"),
+  kolaEntity("kola-fountain-top", "FountainTop", [0, 1.8, 0], "SPHERE", [1.6, 1, 1], "#aed6f1"),
+]
+const treeSpots = [[-14,-10],[14,-12],[-20,6],[20,8],[-10,18],[12,20],[-26,-22],[26,-24],[-30,20],[30,24],[0,-28],[-18,-30],[18,-32],[34,0],[-34,-4],[8,-18],[-8,-16],[24,16],[-24,14]]
+treeSpots.forEach(([x,z],i)=>{
+  kolaEntities.push(kolaEntity(`kola-trunk-${i}`,"TreeTrunk",[x,1.2,z],"CYLINDER",[0.7,2.6,1],"#7a5230","BARRIER"))
+  kolaEntities.push(kolaEntity(`kola-leaf-${i}`,"TreeLeaves",[x,4.2,z],"SPHERE",[4.2,1,1], i%3?"#2e7d32":"#43a047"))
+})
+const houseSpots = [[-16,-26,"#e8dcc3"],[16,-28,"#dcc7e8"],[-28,2,"#c3d9e8"],[28,4,"#e8c3c3"],[-14,28,"#d9e8c3"],[15,30,"#e8dfc3"]]
+houseSpots.forEach(([x,z,c],i)=>{
+  kolaEntities.push(kolaEntity(`kola-house-${i}`,"House",[x,2,z],"BOX",[7,4,6],c as string,"BARRIER"))
+  kolaEntities.push(kolaEntity(`kola-roof-${i}`,"Roof",[x,4.8,z],"CYLINDER",[8.5,1.6,1],"#8d4b3a"))
+  kolaEntities.push(kolaEntity(`kola-door-${i}`,"Door",[x,1.1,(z as number)+3.05],"BOX",[1.4,2.2,0.2],"#5d4037"))
+})
+const rockSpots = [[-8,-8],[9,-6],[-22,-14],[22,-16],[-6,24],[7,26],[36,-14],[-36,12],[40,14],[-40,-18]]
+rockSpots.forEach(([x,z],i)=>kolaEntities.push(kolaEntity(`kola-rock-${i}`,"Rock",[x,0.5,z],"SPHERE",[1.8+(i%3)*0.7,1,1],"#8a8d91","BARRIER")))
+const lampSpots = [[-6,-6],[6,-6],[-6,10],[6,10],[0,-14],[-12,0],[12,0]]
+lampSpots.forEach(([x,z],i)=>{
+  kolaEntities.push(kolaEntity(`kola-lamp-${i}`,"LampPost",[x,1.6,z],"CYLINDER",[0.25,3.2,1],"#37474f","BARRIER"))
+  const glow = kolaEntity(`kola-glow-${i}`,"LampGlow",[x,3.4,z],"SPHERE",[0.8,1,1],"#ffe082"); glow.Shape3.emissive = "#ffca28"; kolaEntities.push(glow)
+})
+const DEFAULT_RELM_CONTENT = { entities: kolaEntities, entryways: { default: [0, 1, 10] }, settings: {}, documents: {} }
 
 export const config = {
   SECURITY_CONFIG,
