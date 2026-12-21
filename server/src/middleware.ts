@@ -3,7 +3,7 @@ import createError from "http-errors"
 import { decodedValidJwt, hasPermission, joinError, respondWithError, unabbreviatedPermits } from "./utils/index.js"
 import { type AuthenticationHeaders, canonicalIdentifier } from "relm-common"
 import { Participant, Permission, Relm, useToken } from "./db/index.js"
-import { createDefaultRelm } from "./createDefaultRelm.js"
+import { createDefaultRelm, ensureDefaultRelmContent } from "./createDefaultRelm.js"
 import { config } from "./config.js"
 import { printStackTrace } from "./utils/printStackTrace.js"
 
@@ -37,6 +37,8 @@ export function relmExists() {
       if (!req.relm && (req.relmName === "default" || req.relmName === "kola")) {
         req.relm = await createDefaultRelm(config.DEFAULT_RELM_CONTENT, req.relmName)
         isFirstUser = true
+      } else if (req.relm && (req.relmName === "default" || req.relmName === "kola")) {
+        await ensureDefaultRelmContent(req.relm, config.DEFAULT_RELM_CONTENT)
       }
 
       if (!req.relm) {
