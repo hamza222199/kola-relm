@@ -34,8 +34,8 @@ export function relmExists() {
       const participantId = getParam(req, "x-relm-participant-id")
 
       let isFirstUser = false
-      if (!req.relm && req.relmName === "default") {
-        req.relm = await createDefaultRelm(config.DEFAULT_RELM_CONTENT)
+      if (!req.relm && (req.relmName === "default" || req.relmName === "kola")) {
+        req.relm = await createDefaultRelm(config.DEFAULT_RELM_CONTENT, req.relmName)
         isFirstUser = true
       }
 
@@ -45,7 +45,7 @@ export function relmExists() {
           relmName: req.relmName,
         })
       } else {
-        if (config.UNSAFE_AUTOINIT && req.relmName === "default" && isFirstUser) {
+        if (config.UNSAFE_AUTOINIT && (req.relmName === "default" || req.relmName === "kola") && isFirstUser) {
           // The first user gets special admin permissions for all relms, including default
           await Permission.setPermits({
             participantId,
