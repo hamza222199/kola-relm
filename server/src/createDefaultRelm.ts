@@ -5,10 +5,10 @@ import { Relm } from "./db/index.js"
 
 const delay = (ms) => new Promise((done) => setTimeout(done, ms))
 
-export async function createDefaultRelm(content: any) {
+export async function createDefaultRelm(content: any, relmName = "default") {
   // Anonymous users can visit the default relm
   const newRelm = await Relm.createRelm({
-    relmName: "default",
+    relmName,
     publicPermissions: ["read", "access"],
   })
 
