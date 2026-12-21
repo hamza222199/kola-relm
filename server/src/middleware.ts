@@ -29,7 +29,7 @@ export function relmExists() {
   return async (req, res, next) => {
     try {
       console.log("relmExists", req.relmName)
-      req.relm = await Relm.getRelm({ relmName: req.relmName })
+      try { req.relm = await Relm.getRelm({ relmName: req.relmName }) } catch { req.relm = null }
 
       const participantId = getParam(req, "x-relm-participant-id")
 
