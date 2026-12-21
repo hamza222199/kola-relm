@@ -1,0 +1,16 @@
+{
+  "exclude": ["node_modules/*"],
+  "include": ["src"],
+  "compilerOptions": {
+    "target": "es2017",
+    "module": "es2020",
+    "declaration": true,
+    "moduleResolution": "node",
+    "importsNotUsedAsValues": "remove",
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "paths": { "~/*": ["./*"] }
+  }
+}

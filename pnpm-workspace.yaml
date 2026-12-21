@@ -1,0 +1,9 @@
+packages:
+  - client
+  - common
+  - server
+  - screenshot-server
+
+syncInjectedDepsAfterScripts:
+- build
+injectWorkspacePackages: true
