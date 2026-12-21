@@ -21,4 +21,5 @@ export async function createDefaultRelm(content: any) {
   importWorldDoc(content, newRelmDoc)
 
   await delay(2000)
+  return newRelm
 }
